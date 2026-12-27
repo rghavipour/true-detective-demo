@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b19">
+<!-- PWA_HEAD_START -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<!-- PWA_HEAD_END -->
+<title>کارآگاه حقیقی</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app" class="app" aria-label="کارآگاه حقیقی"></main>
+<script src="game.js"></script>
+<!-- PWA_SCRIPT_START -->
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));
+}
+</script>
+<!-- PWA_SCRIPT_END -->
+</body>
+</html>
