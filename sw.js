@@ -1,6 +1,6 @@
 // The Pages build substitutes a commit-specific version so every deployment refreshes assets.
 const CACHE_PREFIX = 'true-detective:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'local-v30';
+const CACHE = CACHE_PREFIX + 'v24-340832d81f2efd38';
 const FILES = [
   './', './index.html', './splash.mp4', './styles.css', './game.js', './manifest.webmanifest',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png',

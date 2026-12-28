@@ -281,3 +281,40 @@ p{line-height:1.85}
 }
 #launch.titles span{opacity:1}
 @media(prefers-reduced-motion:reduce){#launch{display:none}}
+
+/* v24: optional guide, recovery and declassified result */
+.header-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.help-button{white-space:nowrap}
+@media(max-width:430px){[data-screen=case] .header-actions,[data-screen=setup] .header-actions{flex-direction:column;gap:4px}.header-actions .back{min-height:40px;padding:4px 8px}}
+.dialog{max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+.rules{margin:0;padding:0 21px 0 0;display:grid;gap:12px;line-height:1.8;font-size:14px}
+.rules b{display:block}
+.help-dialog p{padding-top:12px;border-top:1px solid var(--case-line)}
+.resume-paper{display:grid;gap:12px}
+.resume-paper .secondary{background:var(--brand-ink);color:var(--brand-paper)}
+.vote-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:4px 0}
+.vote-button{min-height:54px;color:var(--brand-paper);background:var(--case-surface);border:2px solid var(--case-line);box-shadow:3px 3px 0 var(--brand-ink);font:inherit;font-size:21px;font-weight:900}
+.vote-button.chosen{color:var(--brand-ink);background:var(--case-secondary);border-color:var(--brand-paper);box-shadow:3px 3px 0 var(--case-accent)}
+.vote-button:disabled{opacity:.35}
+.primary:disabled{opacity:.45;cursor:default}
+#guess-form{display:flex;flex-direction:column;gap:10px}
+#guess-input{font:inherit;min-height:48px;width:100%;padding:10px;background:var(--brand-paper);color:var(--brand-ink);border:2px solid var(--brand-ink);border-radius:0}
+.final-paper{position:relative;text-align:center;display:flex;flex-direction:column;gap:13px;padding:28px 15px 20px;overflow:hidden}
+.final-stamp{align-self:center;border:3px double currentColor;padding:7px 18px;font-weight:900;transform:rotate(-7deg);font-size:21px;letter-spacing:-.4px;color:#365740}
+.spies-win .final-stamp{color:#913d36}
+.winner-title{font-size:26px;color:#365740}
+.spies-win .winner-title{color:#913d36}
+.winner-reason{font-size:14px}
+.final-details{border-top:2px solid var(--paper-ink);padding:19px 0 0}
+.final-details .word-label{color:var(--paper-ink)}
+.final-details .result-word{font-size:clamp(25px,8vw,39px);margin:7px 0 15px}
+.final-details p{font-size:14px;margin:8px 0}
+@media(prefers-reduced-motion:no-preference){
+  .final-paper{animation:final-paper .45s ease-out both}
+  .final-stamp{animation:final-stamp .32s .4s cubic-bezier(.2,.8,.2,1) both}
+  .winner-title,.winner-reason{animation:fade-in .4s .65s both}
+  .final-details{animation:fade-in .6s 1.05s both}
+  @keyframes final-paper{from{opacity:0;transform:translateY(14px) rotate(2deg)}to{opacity:1;transform:none}}
+  @keyframes final-stamp{from{opacity:0;transform:scale(1.7) rotate(-7deg)}to{opacity:1;transform:scale(1) rotate(-7deg)}}
+  @keyframes fade-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
