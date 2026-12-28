@@ -292,13 +292,7 @@ p{line-height:1.85}
 .help-dialog p{padding-top:12px;border-top:1px solid var(--case-line)}
 .resume-paper{display:grid;gap:12px}
 .resume-paper .secondary{background:var(--brand-ink);color:var(--brand-paper)}
-.vote-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:4px 0}
-.vote-button{min-height:54px;color:var(--brand-paper);background:var(--case-surface);border:2px solid var(--case-line);box-shadow:3px 3px 0 var(--brand-ink);font:inherit;font-size:21px;font-weight:900}
-.vote-button.chosen{color:var(--brand-ink);background:var(--case-secondary);border-color:var(--brand-paper);box-shadow:3px 3px 0 var(--case-accent)}
-.vote-button:disabled{opacity:.35}
 .primary:disabled{opacity:.45;cursor:default}
-#guess-form{display:flex;flex-direction:column;gap:10px}
-#guess-input{font:inherit;min-height:48px;width:100%;padding:10px;background:var(--brand-paper);color:var(--brand-ink);border:2px solid var(--brand-ink);border-radius:0}
 .final-paper{position:relative;text-align:center;display:flex;flex-direction:column;gap:13px;padding:28px 15px 20px;overflow:hidden}
 .final-stamp{align-self:center;border:3px double currentColor;padding:7px 18px;font-weight:900;transform:rotate(-7deg);font-size:21px;letter-spacing:-.4px;color:#365740}
 .spies-win .final-stamp{color:#913d36}

@@ -17,7 +17,7 @@ const dossiers=[["red-winter","زمستان سرخ","مسکو · ۱۹۸۵","چر
 let selected=0;
 const state = {
   screen: 'archive', players: 6, spies: 1, minutes: 5, spiesKnow: false,
-  word: '', spySlots: [], index: 0, total: 0, deadline: 0, lastTick: null, lastWord: null, winner: null, reason: null, vote: [], guess: ''
+  word: '', spySlots: [], index: 0, total: 0, deadline: 0, lastTick: null, lastWord: null, winner: null, reason: null
 };
 let timerHandle = null, audioContext = null;
 const STORAGE_KEY='true-detective:v24';
@@ -45,8 +45,7 @@ function readSaved(){
     if(['handoff','reveal'].includes(r.screen)&&r.index>=r.players)return;
     if(r.screen==='discussion'&&(!Number.isFinite(r.deadline)||r.total!==r.minutes*60))return;
     if(['result','history'].includes(r.screen)&&(!['agents','spies'].includes(r.winner)||!['guess-correct','guess-wrong','vote-correct','vote-wrong'].includes(r.reason)))return;
-    const vote=Array.isArray(r.vote)?[...new Set(r.vote.filter(n=>int(n,0,r.players-1)))].slice(0,r.spies):[];
-    pendingResume={i,round:{screen:r.screen==='reveal'?'handoff':r.screen,players:r.players,spies:r.spies,minutes:r.minutes,spiesKnow:r.spiesKnow===true,word:r.word,spySlots:r.spySlots,index:r.index,total:r.total,deadline:r.deadline,lastTick:null,lastWord:r.word,winner:r.winner,reason:r.reason,vote,guess:typeof r.guess==='string'?r.guess.slice(0,80):''}};
+    pendingResume={i,round:{screen:r.screen==='reveal'?'handoff':r.screen,players:r.players,spies:r.spies,minutes:r.minutes,spiesKnow:r.spiesKnow===true,word:r.word,spySlots:r.spySlots,index:r.index,total:r.total,deadline:r.deadline,lastTick:null,lastWord:r.word,winner:r.winner,reason:r.reason}};
   }catch{storageFailed=true;}
 }
 function restoreRound(){
@@ -64,33 +63,16 @@ function chooseWord(d){
   const word=available[randomIndex(available.length)];
   r.used.push(word);r.last=word;usedWords[d.id]=r;return word;
 }
-const normalizeGuess=s=>s.normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\s\u200c\u200d]+/g,'').trim();
-const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function resolveRound(reason){
-  if(state.winner)return;
+  if(state.screen!=='round-over'||state.winner||!['guess-correct','guess-wrong','vote-correct','vote-wrong'].includes(reason))return;
   state.reason=reason;state.winner=['guess-wrong','vote-correct'].includes(reason)?'agents':'spies';
   stopTimer();go('result');playPacket();playResult(state.winner);
-}
-function submitGuess(raw){
-  if(!['discussion','round-over'].includes(state.screen)||state.winner||!normalizeGuess(raw))return;
-  state.guess=raw.trim().slice(0,80);
-  resolveRound(normalizeGuess(state.guess)===normalizeGuess(state.word)?'guess-correct':'guess-wrong');
-}
-function submitVote(){
-  if(state.screen!=='round-over'||state.vote.length!==state.spies||state.winner)return;
-  resolveRound(state.spySlots.every(n=>state.vote.includes(n))?'vote-correct':'vote-wrong');
 }
 function help(){
   if(document.querySelector('#confirm'))return;
   const div=document.createElement('div');div.className='dialog-backdrop';div.id='confirm';
-  div.innerHTML=`<div class="dialog help-dialog" role="dialog" aria-modal="true" aria-label="راهنمای بازی"><h2>راهنمای بازی</h2><ol class="rules"><li><b>پرونده را انتخاب کنید.</b> تعداد نفرات، جاسوس‌ها و زمان را مشخص کنید.</li><li><b>پاکت‌ها را مخفیانه باز کنید.</b> مأموران کلمه را می‌بینند. جاسوس‌ها باید آن را کشف کنند.</li><li><b>بازجویی کنید.</b> از هم سؤال غیرمستقیم بپرسید و کلمه را لو ندهید.</li><li><b>نتیجه را مشخص کنید.</b> پس از رأی‌گیری حضوری، شمارهٔ مظنونان را وارد کنید. مأموران با شناسایی همهٔ جاسوس‌ها برنده می‌شوند.</li></ol><p>جاسوس‌ها در هر دور فقط یک حدس نهایی دارند. حدس درست، پیروزی جاسوس‌ها و حدس اشتباه، پیروزی مأموران است. اگر در رأی‌گیری هر جاسوس شناسایی نشود، جاسوس‌ها برنده‌اند.</p>${secondary('close-dialog','متوجه شدم')}</div>`;
+  div.innerHTML=`<div class="dialog help-dialog" role="dialog" aria-modal="true" aria-label="راهنمای بازی"><h2>راهنمای بازی</h2><ol class="rules"><li><b>پرونده را انتخاب کنید.</b> تعداد نفرات، جاسوس‌ها و زمان را مشخص کنید.</li><li><b>پاکت‌ها را مخفیانه باز کنید.</b> مأموران کلمه را می‌بینند. جاسوس‌ها باید آن را کشف کنند.</li><li><b>بازجویی کنید.</b> از هم سؤال غیرمستقیم بپرسید و کلمه را لو ندهید.</li><li><b>نتیجه را مشخص کنید.</b> پس از رأی‌گیری حضوری، نتیجهٔ دور را انتخاب کنید. مأموران با شناسایی همهٔ جاسوس‌ها برنده می‌شوند.</li></ol><p>جاسوس‌ها در هر دور فقط یک حدس نهایی دارند. حدس درست، پیروزی جاسوس‌ها و حدس اشتباه، پیروزی مأموران است. اگر در رأی‌گیری هر جاسوس شناسایی نشود، جاسوس‌ها برنده‌اند.</p>${secondary('close-dialog','متوجه شدم')}</div>`;
   document.body.append(div);div.querySelector('button').focus();
-}
-function guessDialog(){
-  if(document.querySelector('#confirm'))return;
-  const div=document.createElement('div');div.className='dialog-backdrop';div.id='confirm';
-  div.innerHTML=`<div class="dialog" role="dialog" aria-modal="true" aria-label="حدس نهایی"><h2>حدس نهایی جاسوس</h2><p>فقط یک فرصت برای کل تیم جاسوس‌ها وجود دارد. کلمه را بنویسید. با ثبت حدس، دور تمام می‌شود.</p><form id="guess-form"><label for="guess-input">کلمهٔ حدس‌زده‌شده</label><input id="guess-input" type="text" maxlength="80" autocomplete="off" required><button class="primary" type="submit">ثبت حدس و افشا</button></form>${secondary('close-dialog','انصراف')}</div>`;
-  document.body.append(div);div.querySelector('input').focus();
 }
 const maxSpies = () => Math.max(1,Math.floor((state.players-1)/2));
 function randomIndex(length) {
@@ -268,13 +250,13 @@ function render() {
     case 'ready':
       markup=header()+`<section class="content"><div class="center">${packet(d)}<h2>مأموریت آماده است</h2><p>همه نقش خود را می‌دانند. با اولین سؤال شروع کنید و مراقب باشید کلمه را لو ندهید.</p></div><div class="summary"><span>${fa(state.players)} بازیکن</span><span>${fa(state.minutes)} دقیقه</span></div><div class="actions">${primary('start','شروع بازجویی')}${secondary('cancel','لغو دور')}</div></section>`; break;
     case 'discussion':
-      markup=header()+`<section class="content"><div><h2>بازجویی در جریان است</h2><p class="intro">${d.title} · پرونده ${d.num}</p></div><div class="timer-shell"><div id="ring" class="timer-ring"><div class="timer-inner"><div id="clock" class="timer-text">۰۰:۰۰</div><div class="timer-caption">زمان باقی‌مانده</div></div></div><div id="timerStatus" class="timer-status">جاسوس را پیدا کنید</div></div><div class="actions">${primary('guess','حدس نهایی جاسوس')}${secondary('finish','پایان بازجویی و رأی‌گیری')}</div></section>`; break;
+      markup=header()+`<section class="content"><div><h2>بازجویی در جریان است</h2><p class="intro">${d.title} · پرونده ${d.num}</p></div><div class="timer-shell"><div id="ring" class="timer-ring"><div class="timer-inner"><div id="clock" class="timer-text">۰۰:۰۰</div><div class="timer-caption">زمان باقی‌مانده</div></div></div><div id="timerStatus" class="timer-status">جاسوس را پیدا کنید</div></div><div class="actions">${primary('finish','پایان بازجویی')}</div></section>`; break;
     case 'round-over':
-      markup=header()+`<section class="content"><div><h2>رأی‌گیری حضوری</h2><p class="intro">پس از توافق جمع، شمارهٔ ${fa(state.spies)} مظنون را مطابق ترتیب دریافت نقش مشخص کنید.</p></div><div class="vote-grid" aria-label="مظنونان">${Array.from({length:state.players},(_,n)=>`<button class="vote-button ${state.vote.includes(n)?'chosen':''}" data-action="vote" data-player="${n}" aria-pressed="${state.vote.includes(n)}" ${state.vote.length===state.spies&&!state.vote.includes(n)?'disabled':''}>${fa(n+1)}</button>`).join('')}</div><div class="actions"><button class="primary" data-action="submit-vote" ${state.vote.length!==state.spies?'disabled':''}>ثبت رأی و افشای حقیقت</button>${secondary('guess','حدس نهایی جاسوس')}</div></section>`; break;
+      markup=header()+`<section class="content"><div><h2>نتیجهٔ دور</h2><p class="intro">بعد از گفت‌وگو، اتفاقی را که در جمع افتاد انتخاب کنید.</p></div><div class="actions">${primary('outcome-vote-correct','همهٔ جاسوس‌ها شناسایی شدند')}${primary('outcome-vote-wrong','همهٔ جاسوس‌ها شناسایی نشدند')}${primary('outcome-guess-correct','جاسوس‌ها کلمه را درست گفتند')}${primary('outcome-guess-wrong','حدس نهایی جاسوس‌ها اشتباه بود')}</div></section>`; break;
     case 'result': {
       const agents=state.winner==='agents';
       const reasons={'guess-correct':'جاسوس‌ها کلمه را درست حدس زدند.','guess-wrong':'حدس نهایی جاسوس‌ها اشتباه بود.','vote-correct':'تمام جاسوس‌ها شناسایی شدند.','vote-wrong':'همهٔ جاسوس‌ها شناسایی نشدند.'};
-      markup=header('archive')+`<section class="content"><div><h2>پرونده بسته شد</h2><p class="intro">${d.title} · پرونده ${d.num}</p></div><div class="paper final-paper ${agents?'agents-win':'spies-win'}"><div class="final-stamp">${agents?'مأموریت موفق':'عملیات لو رفت'}</div><h2 class="winner-title">پیروزی تیم ${agents?'مأموران':'جاسوس‌ها'}</h2><p class="winner-reason">${reasons[state.reason]||''}</p><div class="final-details"><div class="word-label">کلمه محرمانه</div><div class="result-word">${state.word}</div>${state.guess?`<p>حدس جاسوس: <strong>${safeText(state.guess)}</strong></p>`:''}<div class="result-spies">جاسوس‌ها در ترتیب دریافت نقش: <strong>${state.spySlots.slice().sort((a,b)=>a-b).map(n=>fa(n+1)).join('، ')}</strong></div>${state.vote.length&&state.reason?.startsWith('vote')?`<p>مظنونان انتخاب‌شده: ${state.vote.map(n=>fa(n+1)).join('، ')}</p>`:''}</div></div><div class="actions">${primary('rematch','دور بعدی')}${secondary('history','پشت پرونده')}${secondary('archive','بازگشت به آرشیو')}</div></section>`; break;
+      markup=header('archive')+`<section class="content"><div><h2>پرونده بسته شد</h2><p class="intro">${d.title} · پرونده ${d.num}</p></div><div class="paper final-paper ${agents?'agents-win':'spies-win'}"><div class="final-stamp">${agents?'مأموریت موفق':'عملیات لو رفت'}</div><h2 class="winner-title">پیروزی تیم ${agents?'مأموران':'جاسوس‌ها'}</h2><p class="winner-reason">${reasons[state.reason]||''}</p><div class="final-details"><div class="word-label">کلمه محرمانه</div><div class="result-word">${state.word}</div><div class="result-spies">جاسوس‌ها در ترتیب دریافت نقش: <strong>${state.spySlots.slice().sort((a,b)=>a-b).map(n=>fa(n+1)).join('، ')}</strong></div></div></div><div class="actions">${primary('rematch','دور بعدی')}${secondary('history','پشت پرونده')}${secondary('archive','بازگشت به آرشیو')}</div></section>`; break;
     }
     case 'history':
       markup=header(state.word?'result':'case')+`<section class="content"><h2>پشت پرونده</h2><div class="cover-detail"></div><div class="paper"><h3>${d.title}</h3><p>${d.end}</p><p class="small">روایت تاریخی است. تصویرها و نقش‌های بازی بازسازی هنری‌اند.</p><a class="source-link" target="_blank" rel="noopener noreferrer" href="${d.url}">${d.source}</a></div><div class="actions">${primary('archive','بازگشت به آرشیو')}</div></section>`; break;
@@ -286,7 +268,7 @@ function render() {
 function makeRound() {
   stopTimer();
   pendingResume=null;
-  state.winner=null;state.reason=null;state.vote=[];state.guess='';state.total=0;state.deadline=0;state.lastTick=null;
+  state.winner=null;state.reason=null;state.total=0;state.deadline=0;state.lastTick=null;
   state.word=chooseWord(dossiers[selected]);
   state.lastWord=state.word;
   state.spySlots=shuffle(Array.from({length:state.players},(_,i)=>i)).slice(0,state.spies);
@@ -326,13 +308,13 @@ function updateTimer(){
   ring.classList.toggle('warning',remaining<=20);
   status.textContent=remaining<=20?'زمان رو به پایان است':'جاسوس را پیدا کنید';
   if(remaining<=20&&remaining>0&&state.lastTick!==remaining){state.lastTick=remaining;tick(remaining);}
-  if(remaining===0){const guessInput=document.querySelector('#guess-input');const draft=guessInput?.value;stopTimer();go('round-over');if(guessInput){guessDialog();document.querySelector('#guess-input').value=draft;}}
+  if(remaining===0){stopTimer();go('round-over');}
 }
 function confirmAction(message,action,label){
   const div=document.createElement('div');div.className='dialog-backdrop';div.id='confirm';div.innerHTML=`<div class="dialog" role="dialog" aria-modal="true"><h2>مطمئنی؟</h2><p>${message}</p><button class="primary" data-action="${action}">${label}</button><button class="secondary" data-action="close-dialog">ادامه بازی</button></div>`;
   document.body.append(div);div.querySelector('button').focus();
 }
-function clearRound(){stopTimer();pendingResume=null;state.word='';state.spySlots=[];state.index=0;state.deadline=0;state.total=0;state.winner=null;state.reason=null;state.vote=[];state.guess='';state.lastTick=null;}
+function clearRound(){stopTimer();pendingResume=null;state.word='';state.spySlots=[];state.index=0;state.deadline=0;state.total=0;state.winner=null;state.reason=null;state.lastTick=null;}
 document.addEventListener('click',e=>{
   if(finishTyping && !e.target.closest('button,a,input,label')){
     finishTyping();
@@ -365,18 +347,17 @@ document.addEventListener('click',e=>{
       go(state.index<state.players?'handoff':state.spies>1&&state.spiesKnow?'recognize':'ready');break;
     case 'ready': go('ready');break;
     case 'start': startTimer();break;
-    case 'finish': confirmAction('زمان باقی‌مانده متوقف می‌شود و وارد رأی‌گیری حضوری می‌شوید.','end-confirm','پایان بازجویی');break;
-    case 'end-confirm': document.querySelector('#confirm')?.remove();stopTimer();go('round-over');break;
-    case 'guess': if(['discussion','round-over'].includes(state.screen)&&!state.winner)guessDialog();break;
-    case 'vote': {const n=Number(button.dataset.player);if(state.screen!=='round-over'||!Number.isInteger(n)||n<0||n>=state.players)break;if(state.vote.includes(n))state.vote=state.vote.filter(x=>x!==n);else if(state.vote.length<state.spies)state.vote.push(n);persist();render();break;}
-    case 'submit-vote': submitVote();break;
+    case 'finish': stopTimer();go('round-over');break;
+    case 'outcome-vote-correct':
+    case 'outcome-vote-wrong':
+    case 'outcome-guess-correct':
+    case 'outcome-guess-wrong': resolveRound(action.slice('outcome-'.length));break;
     case 'rematch':makeRound();break;
     case 'cancel':confirmAction('نقش‌های فعلی پاک می‌شوند.','cancel-confirm','لغو دور');break;
     case 'cancel-confirm':document.querySelector('#confirm')?.remove();clearRound();go('setup');break;
     case 'close-dialog':document.querySelector('#confirm')?.remove();break;
   }
 });
-document.addEventListener('submit',e=>{if(e.target.id==='guess-form'){e.preventDefault();const value=e.target.querySelector('input').value;if(normalizeGuess(value))submitGuess(value);}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('#confirm')?.remove();});
 document.addEventListener('change',e=>{if(e.target.id==='know')state.spiesKnow=e.target.checked;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){finishTyping?.();if(state.screen==='reveal')go('handoff');}else if(state.screen==='discussion'){initAudio();updateTimer();}});
