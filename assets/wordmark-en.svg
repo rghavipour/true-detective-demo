@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 257 24" fill="#f0e5ce" fill-rule="evenodd">
+  <title>TRUE DETECTIVE</title>
+  <defs>
+    <path id="T" d="M3 0H18V5H12V21L6 24V5H0Z"/>
+    <path id="E" d="M0 0H16L13 5H6V9H14V14H6V19H16L13 24H0Z"/>
+  </defs>
+  <use href="#T"/>
+  <path transform="translate(21)" d="M0 0H13L17 4V12L13 15L18 24H11L7 16H6V24H0ZM6 5V11H10L11 10V6L10 5Z"/>
+  <path transform="translate(42)" d="M0 0H6V18L7 19H10L11 18V0H17V20L13 24H4L0 20Z"/>
+  <use href="#E" x="63"/>
+  <path transform="translate(90)" d="M0 0H11L18 6V18L11 24H0ZM6 5V19H9L12 16V8L9 5Z"/>
+  <use href="#E" x="112"/>
+  <use href="#T" x="131"/>
+  <use href="#E" x="152"/>
+  <path transform="translate(171)" d="M4 0H17L14 5H7L6 6V18L7 19H17L14 24H4L0 20V4Z"/>
+  <use href="#T" x="190"/>
+  <path d="M211 3L217 0V21L211 24Z"/>
+  <path d="M220 0H226L229 16L232 0H238L233 21L226 24Z"/>
+  <use href="#E" x="241"/>
+</svg>

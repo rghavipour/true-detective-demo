@@ -42,7 +42,7 @@ function go(screen) {
   window.scrollTo(0,0);
 }
 function header(back) {
-  return `<header class="header"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><div class="brand-title">کارآگاه حقیقی</div><div class="brand-sub">TRUE DETECTIVE</div></div></div>${back?'<button class="back" data-action="'+back+'">بازگشت ↩</button>':''}</header>`;
+  return `<header class="header"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><div class="brand-title" role="img" aria-label="کارآگاه حقیقی"></div><div class="brand-sub" role="img" lang="en" aria-label="True Detective"></div></div></div>${back?'<button class="back" data-action="'+back+'">بازگشت ↩</button>':''}</header>`;
 }
 function primary(action,label) { return `<button class="primary" data-action="${action}">${label}</button>`; }
 function secondary(action,label) { return `<button class="secondary" data-action="${action}">${label}</button>`; }
@@ -58,7 +58,8 @@ function playPacket(){
   if(!ctx)return;
   try{
     const [duration,hz,delay]=[[.09,880,.075],[.23,3200,.1],[.29,1800,.03],[.045,4200,.092]][selected];
-    for(const start of [0,delay]){
+    const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    for(const start of [0,reduced ? delay : .28]){
       const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate);
       const samples=b.getChannelData(0);
       for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*.17*(1-i/samples.length)**2;
@@ -69,7 +70,98 @@ function playPacket(){
     }
   }catch{}
 }
+// Keep the full Persian text shaped and accessible. Only mask the unread range.
+const seenText = new Set();
+let finishTyping = null;
+const roleBeats = [0, 76, 165, 235, 332, 414, 510];
+
+function keyClick(){
+  const ctx=audioContext;
+  if(ctx?.state!=='running')return;
+  try{
+    const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.032),ctx.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++){
+      const t=i/ctx.sampleRate;
+      const impact=Math.exp(-350*t)+.45*Math.exp(-300*Math.abs(t-.014));
+      data[i]=impact*((Math.random()-.5)*.09+.025*Math.sin(4400*t));
+    }
+    const source=ctx.createBufferSource();
+    source.buffer=buffer;
+    source.connect(ctx.destination);
+    source.start();
+  }catch{} // Audio is optional.
+}
+
+function typingSteps(text, privateCard){
+  const ends=Array.from(new Intl.Segmenter('fa').segment(text),s=>s.index+s.segment.length);
+  if(privateCard){
+    // Identical audible rhythm for every role and secret length.
+    return roleBeats.map((at,i)=>({
+      at,end:ends[Math.ceil((i+1)*ends.length/roleBeats.length)-1],sound:true
+    }));
+  }
+  let at=0;
+  return ends.map(end=>{
+    const char=text[end-1];
+    const step={at,end,sound:!(/\s/.test(char))};
+    at+=18+Math.random()*22+(/[.؟!]/.test(char)?220:/[،,؛]/.test(char)?110:0);
+    return step;
+  });
+}
+
+function finishOpening(){
+  const opening=app.querySelector('.opening');
+  opening?.querySelector('.envelope').remove();
+  opening?.classList.remove('opening');
+}
+
+function typeDocument(){
+  const privateCard=state.screen==='reveal';
+  const selector={case:'.paper p b, .paper p + p',history:'.paper p:first-of-type',reveal:'.role-card .word'}[state.screen];
+  if(!selector || !window.CSS?.highlights || !window.Highlight || !Intl.Segmenter)return;
+  const key=privateCard?'player-'+state.index:state.screen+'-'+selected;
+  if(seenText.has(key)){
+    if(privateCard)finishOpening();
+    return;
+  }
+  seenText.add(key);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const nodes=Array.from(app.querySelectorAll(selector),el=>el.firstChild);
+  if(!nodes.length)return;
+  const ranges=nodes.map(node=>{
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    return range;
+  });
+  CSS.highlights.set('untyped',new Highlight(...ranges));
+  initAudio();
+  let timer;
+  finishTyping=()=>{
+    clearTimeout(timer);
+    CSS.highlights.delete('untyped');
+    finishOpening();
+    finishTyping=null;
+  };
+  let offset=privateCard?1450:70;
+  const steps=nodes.flatMap((node,i)=>{
+    const part=typingSteps(node.data,privateCard).map(step=>({...step,at:offset+step.at,i}));
+    offset=part.at(-1).at+300;
+    return part;
+  });
+  let index=0;
+  function advance(){
+    const step=steps[index++];
+    ranges[step.i].setStart(nodes[step.i],step.end);
+    if(step.sound)keyClick();
+    if(index===steps.length)finishTyping();
+    else timer=setTimeout(advance,steps[index].at-step.at);
+  }
+  timer=setTimeout(advance,steps[0].at);
+}
+
 function render() {
+  finishTyping?.();
   const d=dossiers[selected]; app.dataset.screen=state.screen;
   app.dataset.case=state.screen==='archive'?'base':d.id;
   let markup='';
@@ -84,7 +176,7 @@ function render() {
       markup=header()+`<section class="content">${progress()}<div class="center">${packet(d)}<div><h2>بازیکن ${fa(state.index+1)}</h2><p>گوشی را بگیر و مطمئن شو کسی صفحه را نمی‌بیند.</p></div></div><div class="actions">${primary('reveal','مشاهده نقش من')}${secondary('cancel','لغو دور')}</div></section>`; break;
     case 'reveal': {
       const spy=state.spySlots.includes(state.index);
-      markup=header()+`<section class="content">${progress()}<div class="center"><p>فقط خودت این کارت را ببین.</p><div class="role-card ${spy?'spy':''}"><div class="role-emblem" aria-hidden="true">${spy?'◉':'✦'}</div><div class="role-label">${spy?'نقش تو: جاسوس':'نقش تو: مأمور'}</div>${spy?'<div class="word">نفوذی</div><div class="role-hint">بلوف بزن، نقش خودت را پنهان کن و کلمه را کشف کن.</div>':'<div><div class="word-label">کلمه محرمانه</div><div class="word">'+state.word+'</div></div><div class="role-hint">با سؤال‌های غیرمستقیم، جاسوس را کشف کن.</div>'}</div></div><div class="actions">${primary('conceal','پنهان کردن کارت')}</div></section>`; break;
+      markup=header()+`<section class="content">${progress()}<div class="center opening">${packet(d)}<p>فقط خودت این کارت را ببین.</p><div class="role-card ${spy?'spy':''}"><div class="role-emblem" aria-hidden="true">${spy?'◉':'✦'}</div><div class="role-label">${spy?'نقش تو: جاسوس':'نقش تو: مأمور'}</div>${spy?'<div class="word">نفوذی</div><div class="role-hint">بلوف بزن، نقش خودت را پنهان کن و کلمه را کشف کن.</div>':'<div><div class="word-label">کلمه محرمانه</div><div class="word">'+state.word+'</div></div><div class="role-hint">با سؤال‌های غیرمستقیم، جاسوس را کشف کن.</div>'}</div></div><div class="actions">${primary('conceal','پنهان کردن کارت')}</div></section>`; break;
     }
     case 'recognize':
       markup=header()+`<section class="content"><div class="center"><h2>شناسایی جاسوس‌ها</h2><p>همه بازیکنان چشم‌هایشان را ببندند. فقط جاسوس‌ها برای چند لحظه چشم‌هایشان را باز کنند و همدیگر را بشناسند. سپس همه آماده شوند.</p></div><div class="actions">${primary('ready','شناسایی انجام شد')}</div></section>`; break;
@@ -100,6 +192,7 @@ function render() {
       markup=header(state.word?'result':'case')+`<section class="content"><h2>پشت پرونده</h2><div class="cover-detail"></div><div class="paper"><h3>${d.title}</h3><p>${d.end}</p><p class="small">روایت تاریخی است. تصویرها و نقش‌های بازی بازسازی هنری‌اند.</p><a class="source-link" target="_blank" rel="noopener noreferrer" href="${d.url}">${d.source}</a></div><div class="actions">${primary('archive','بازگشت به آرشیو')}</div></section>`; break;
   }
   app.innerHTML=markup;
+  typeDocument();
   if(state.screen==='discussion') updateTimer();
 }
 function makeRound() {
@@ -109,6 +202,7 @@ function makeRound() {
   state.lastWord=state.word;
   state.spySlots=shuffle(Array.from({length:state.players},(_,i)=>i)).slice(0,state.spies);
   state.index=0;
+  for(const key of seenText)if(key.startsWith('player-'))seenText.delete(key);
   go('handoff');
 }
 function initAudio() {
@@ -151,6 +245,10 @@ function confirmAction(message,action,label){
 }
 function clearRound(){stopTimer();state.word='';state.spySlots=[];state.index=0;}
 document.addEventListener('click',e=>{
+  if(finishTyping && !e.target.closest('button,a,input,label')){
+    finishTyping();
+    return;
+  }
   const step=e.target.closest('[data-step]');
   if(step){
     const key=step.dataset.step, delta=Number(step.dataset.delta);
@@ -184,5 +282,5 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='know')state.spiesKnow=e.target.checked;});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.screen==='reveal')go('handoff');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){finishTyping?.();if(state.screen==='reveal')go('handoff');}});
 render();

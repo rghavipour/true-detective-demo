@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 49" fill="#f0e5ce" fill-rule="evenodd">
+  <title>کارآگاه حقیقی</title>
+  <!-- کارآگاه -->
+  <g transform="translate(7)"> 
+  <path id="kaf" d="M230 2v8l-15 7 11 8v9h-33V9l8-4v21h14l-10-7v-5z"/>
+  <path d="M188 20v16l-10 11h-11l13-14V20zM162 15h8v19h-8zM159 6l5-4 9 2 5-2-2 7-5 2-9-2-5 2z"/>
+  <path d="M154 8v7l-14 5 10 7v7h-33V12l8-4v18h13l-9-6v-4zM129 8l25-8v5l-25 8z"/>
+  <path d="M102 12l11 12v10H91V24zm0 10-4 6h8z"/>
+  </g>
+  <!-- حقیقی -->
+  <path d="M69 17l5-7 16 6v6l-12 6H67l14-9z"/>
+  <path d="M78 34H15v-7l4-1V15l4-4h8l4 4v11h5v-9l7-3v12h4V15l4-4h8l4 4v11h11zM25 18v4h4v-4zm32 0v4h4v-4z"/>
+  <path d="M16 26h6l-3 6 6 3v7l-5 5H6l-5-5V28l7-4v16h10l-6-3v-7z"/>
+  <path id="dots" d="M20 2h6v6h-6zm8 0h6v6h-6zm24 0h6v6h-6zm8 0h6v6h-6zM36 37h6v6h-6zm8 0h6v6h-6z"/>
+</svg>
