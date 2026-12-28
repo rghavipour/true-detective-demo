@@ -284,3 +284,34 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id==='know')state.spiesKnow=e.target.checked;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){finishTyping?.();if(state.screen==='reveal')go('handoff');}});
 render();
+
+// The archive renders immediately underneath the skippable launch overlay.
+function launchGame(overlay){
+  const video=overlay.querySelector('video');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    overlay.remove();
+    return;
+  }
+  app.inert=true;
+  const timeout=setTimeout(closeLaunch,4500);
+  let frame;
+  function closeLaunch(){
+    clearTimeout(timeout);
+    cancelAnimationFrame(frame);
+    video.pause();
+    overlay.remove();
+    app.inert=false;
+  }
+  function syncTitles(){
+    if(!overlay.isConnected)return;
+    if(video.currentTime>=2.4)overlay.classList.add('titles');
+    else frame=requestAnimationFrame(syncTitles);
+  }
+  overlay.addEventListener('click',closeLaunch);
+  video.addEventListener('ended',closeLaunch);
+  video.addEventListener('error',closeLaunch);
+  video.muted=true;
+  video.play().then(syncTitles,closeLaunch);
+}
+const launch=document.querySelector('#launch');
+if(launch)launchGame(launch);

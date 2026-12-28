@@ -1,11 +1,11 @@
 // The Pages build substitutes a commit-specific version so every deployment refreshes assets.
 const CACHE_PREFIX = 'true-detective:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '021d5966f37736a0';
+const CACHE = CACHE_PREFIX + 'local-v30';
 const FILES = [
-  './', './index.html', './styles.css', './game.js', './manifest.webmanifest',
+  './', './index.html', './splash.mp4', './styles.css', './game.js', './manifest.webmanifest',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png',
-  './assets/brand-mark-v1.png', './assets/red-winter-cover-v23.png',
-  './assets/garbo-v23.png', './assets/nickel-v23.png', './assets/argo-v23.png',
+  './assets/wordmark-en.svg', './assets/wordmark-fa.svg', './assets/brand-mark-v1.png', './assets/red-winter-cover-v23.png',
+  './assets/garbo-v24.png', './assets/nickel-v23.png', './assets/argo-v23.png',
   './assets/fonts/Vazirmatn-Regular.ttf', './assets/fonts/Vazirmatn-Bold.ttf',
   './assets/fonts/Vazirmatn-Black.ttf'
 ];
